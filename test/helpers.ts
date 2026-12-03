@@ -6,7 +6,8 @@ import type { GitFiles } from "../src/git/fs.ts";
 export function loadGitDir(gitDir: string): GitFiles {
   const files: GitFiles = new Map();
   for (const entry of readdirSync(gitDir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile()) continue;
+    // Lock files are transient: git's background maintenance may remove one mid-read.
+    if (!entry.isFile() || entry.name.endsWith(".lock")) continue;
     const full = join(entry.parentPath, entry.name);
     files.set(full.slice(gitDir.length + 1), new Blob([readFileSync(full)]));
   }
@@ -14,7 +15,7 @@ export function loadGitDir(gitDir: string): GitFiles {
 }
 
 export function git(cwd: string, ...args: string[]): string {
-  return execFileSync("git", args, {
+  return execFileSync("git", ["-c", "maintenance.auto=false", "-c", "gc.auto=0", ...args], {
     cwd,
     encoding: "utf8",
     maxBuffer: 1 << 28,
