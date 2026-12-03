@@ -18,6 +18,6 @@ describe("fromFileList", () => {
   });
 
   it("explains folders without git", () => {
-    expect(() => fromFileList([file("repo/a.ts")])).toThrow("No .git folder");
+    expect(() => fromFileList([file("repo/a.ts")])).toThrow("No .git found");
   });
 });

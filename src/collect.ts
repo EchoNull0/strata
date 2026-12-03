@@ -2,8 +2,8 @@ import type { GitFiles } from "./git/fs.ts";
 
 const NOT_A_REPO = "No .git folder found. Pick the top folder of a git repository.";
 const HIDDEN =
-  "Could not open .git inside the dropped folder. Safari may not expose it: " +
-  "press Cmd+Shift+. in Finder and drop the .git folder itself.";
+  "No .git found in that folder. If it is a git repository, your browser may be hiding it (Safari): " +
+  "press Cmd+Shift+. and drop or choose the .git folder itself.";
 const LINKED = ".git is a file (a worktree or submodule). Pick the main repository folder instead.";
 
 /** From a dropped folder: walks only `.git`, never the working tree. */
@@ -51,6 +51,6 @@ export function fromFileList(list: Iterable<File>): GitFiles {
       else files.set(parts.slice(2).join("/"), file);
     }
   }
-  if (files.size === 0) throw new Error(linked ? LINKED : NOT_A_REPO);
+  if (files.size === 0) throw new Error(linked ? LINKED : HIDDEN);
   return files;
 }
