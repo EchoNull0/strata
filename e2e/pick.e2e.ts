@@ -39,6 +39,9 @@ for (const folder of [".", ".git"]) {
     }
     await expect(page.locator("#commits li")).toHaveText([/second$/, /more$/, /rewrite$/, /growth$/, /first$/]);
     await expect(page.locator(".layer")).toHaveCount(5);
+    // The newest period must be visible, not a zero-width sliver at the right edge.
+    const newest = await page.locator(".layer").last().evaluate((e) => (e as SVGPathElement).getBBox().width);
+    expect(newest).toBeGreaterThan(20);
     await expect(page.locator(".curve")).toBeVisible();
     await page.getByRole("button", { name: "file.txt" }).click();
     await expect(page.locator(".line").last()).toContainText("second line 79");

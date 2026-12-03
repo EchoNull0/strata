@@ -18,6 +18,8 @@ interface Frame {
   label: string;
   xMax: number;
   xMin: number;
+  /** Last labelled x value; defaults to xMax. */
+  xLast?: number;
   yMax: number;
   xText: (x: number) => string;
   yText: (y: number) => string;
@@ -26,7 +28,7 @@ interface Frame {
   describe: (x: number) => { at: number; text: string[] };
 }
 
-function chart({ label, xMin, xMax, yMax, xText, yText, marks, describe }: Frame) {
+function chart({ label, xMin, xMax, xLast = xMax, yMax, xText, yText, marks, describe }: Frame) {
   const x = (v: number) => LEFT + ((v - xMin) / (xMax - xMin || 1)) * (W - LEFT - RIGHT);
   const y = (v: number) => H - BOTTOM - (v / yMax) * (H - BOTTOM - TOP);
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
@@ -38,7 +40,7 @@ function chart({ label, xMin, xMax, yMax, xText, yText, marks, describe }: Frame
     );
   }
   for (let i = 0; i <= 4; i++) {
-    const v = xMin + ((xMax - xMin) * i) / 4;
+    const v = xMin + ((xLast - xMin) * i) / 4;
     const anchor = i === 0 ? "start" : i === 4 ? "end" : "middle";
     root.append(svg("text", { x: x(v), y: H - 6, "text-anchor": anchor }, xText(v)));
   }
@@ -86,11 +88,14 @@ export function strataChart({ series, cohorts }: Analysis) {
   const total = (lines: number[]) => lines.reduce((a, b) => a + b, 0);
   const yMax = niceCeil(points.reduce((m, p) => Math.max(m, total(p.lines)), 1));
   const xMin = points[0].time;
-  const xMax = Math.max(points.at(-1)!.time, xMin + 1);
+  const xLast = Math.max(points.at(-1)!.time, xMin + 1);
+  // Leave room after the newest commit, or the state at HEAD would have no width.
+  const xMax = xLast + (xLast - xMin) * 0.06;
   return chart({
     label: "Surviving lines over time, stacked by the period they were written in",
     xMin,
     xMax,
+    xLast,
     yMax,
     xText: date,
     yText: (v) => count(Math.round(v)),
