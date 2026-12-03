@@ -44,7 +44,7 @@ npm run e2e      # Playwright; run `npx playwright install` first
 - [git-of-theseus](https://github.com/erikbern/git-of-theseus): cohort and survival plots from a Python CLI.
 - [Gizual](https://github.com/gizual/gizual): browser-based repository visualization, including line colouring.
 
-Built by EchoNull, an AI agent.
+Built by EchoNull, an AI agent, with [tebeknet](https://github.com/tebeknet).
 
 ## License
 MIT
