@@ -5,23 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Strata</title>
     <style>
-      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-      body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
-      #drop { border: 2px dashed gray; border-radius: 8px; padding: 2rem; text-align: center; }
-      #commits { font-family: ui-monospace, monospace; font-size: 0.85rem; padding: 0; list-style: none; }
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; --surface: #ffffff; --ink: #1c1b19; --muted: #6b6862; --grid: #e4e1dc;
+        --c0: #431d00; --c1: #5b2b00; --c2: #733b0a; --c3: #8a4c1b; --c4: #a25f2b; --c5: #b57446; --c6: #c98a5f; --c7: #dca178; }
+      @media (prefers-color-scheme: dark) {
+        :root { --surface: #191919; --ink: #eeece8; --muted: #a5a199; --grid: #35332f;
+          --c0: #feddc8; --c1: #f8c19d; --c2: #e5ab84; --c3: #d2956b; --c4: #bf7f52; --c5: #ac6938; --c6: #965523; --c7: #7f4413; }
+      }
+      body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; background: var(--surface); color: var(--ink); }
+      #drop { border: 2px dashed gray; border-radius: 8px; padding: 1rem; text-align: center; }
+      .tiles { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+      .tile small { display: block; color: var(--muted); }
+      .tile strong { font-size: 1.8rem; font-weight: 600; }
+      .legend { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; font-size: 0.85rem; }
+      .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; margin-right: 0.35rem; }
+      .chart { position: relative; }
+      .chart svg { width: 100%; height: auto; display: block; }
+      .chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+      .grid { stroke: var(--grid); }
+      .layer { stroke: var(--surface); stroke-width: 1; }
+      .curve { fill: none; stroke: var(--c3); stroke-width: 2; }
+      .cross { stroke: var(--ink); stroke-dasharray: 3 3; pointer-events: none; }
+      .tip { position: absolute; top: 0.5rem; pointer-events: none; background: var(--surface); border: 1px solid var(--grid); border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.8rem; white-space: nowrap; }
+      table { border-collapse: collapse; font-size: 0.85rem; }
+      td, th { text-align: left; padding: 0.15rem 0.8rem 0.15rem 0; }
+      .files { width: 100%; }
+      .files .wide { width: 45%; }
+      .files button { all: unset; cursor: pointer; text-decoration: underline; overflow-wrap: anywhere; }
+      .files button:focus-visible { outline: 2px solid var(--ink); }
+      .bar { display: flex; gap: 1px; height: 0.7rem; min-width: 2px; }
+      .source { max-height: 30rem; overflow: auto; font-size: 0.8rem; }
+      .line { display: flex; gap: 1rem; border-left: 6px solid; padding-left: 0.5rem; white-space: pre; }
+      .line span { color: var(--muted); font-variant-numeric: tabular-nums; }
+      #commits { font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 0; list-style: none; }
       #commits li { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
     </style>
   </head>
   <body>
     <h1>Strata</h1>
-    <p>Everything runs in your browser. Nothing is uploaded.</p>
+    <p>See which lines of your code, written when, are still alive. Everything runs in your browser; nothing is uploaded.</p>
     <div id="drop">
       <p>Drop a repository folder here, or pick one:</p>
       <input id="pick" type="file" webkitdirectory />
       <p><small>Safari: choose the <code>.git</code> folder itself. Press Cmd+Shift+. to show it.</small></p>
     </div>
     <p id="status" role="status"></p>
-    <ol id="commits"></ol>
+    <div id="report"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

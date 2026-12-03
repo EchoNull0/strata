@@ -1,49 +1,45 @@
+import type { Analysis } from "./analysis/history.ts";
 import { fromEntry, fromFileList } from "./collect.ts";
 import type { GitFiles } from "./git/fs.ts";
-import type { WorkerReply } from "./worker.ts";
+import { blameView, report } from "./ui/view.ts";
+import type { Reply, Request } from "./worker.ts";
 
-const SHOWN = 500;
 const drop = document.querySelector<HTMLElement>("#drop")!;
 const input = document.querySelector<HTMLInputElement>("#pick")!;
 const status = document.querySelector<HTMLElement>("#status")!;
-const list = document.querySelector<HTMLOListElement>("#commits")!;
+const output = document.querySelector<HTMLElement>("#report")!;
 let worker: Worker | undefined;
 let latest = 0;
 
 async function load(collect: () => Promise<GitFiles> | GitFiles) {
   const run = ++latest;
   worker?.terminate();
-  list.replaceChildren();
+  output.replaceChildren();
   status.textContent = "Reading .git…";
   try {
     const files = await collect();
     if (run !== latest) return;
-    worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = ({ data }: MessageEvent<WorkerReply>) => show(data);
-    worker.onerror = (event) => (status.textContent = `Worker failed: ${event.message}`);
-    worker.postMessage(files);
+    const current = (worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }));
+    const send = (request: Request) => current.postMessage(request);
+    let analysis: Analysis;
+    current.onmessage = ({ data }: MessageEvent<Reply>) => {
+      if (data.type === "progress") status.textContent = `Replaying history: ${data.done} of ${data.total} commits…`;
+      else if (data.type === "error") status.textContent = data.message;
+      else if (data.type === "result") {
+        analysis = data.result;
+        status.textContent = `${analysis.commits.length} commits analysed in ${(data.ms / 1000).toFixed(1)} s.`;
+        output.replaceChildren(...report(analysis, (path) => send({ type: "blame", path })));
+      } else {
+        const target = output.querySelector("#blame")!;
+        target.replaceChildren(...blameView(analysis, data.blame));
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    current.onerror = (event) => (status.textContent = `Worker failed: ${event.message}`);
+    send({ type: "load", files });
   } catch (error) {
     if (run === latest) status.textContent = error instanceof Error ? error.message : String(error);
   }
-}
-
-function show(reply: WorkerReply) {
-  if ("error" in reply) {
-    status.textContent = reply.error;
-    return;
-  }
-  const { commits, ms } = reply;
-  const more = commits.length > SHOWN ? `, showing the newest ${SHOWN}` : "";
-  status.textContent = `${commits.length} commits read in ${Math.round(ms)} ms${more}.`;
-  list.replaceChildren(
-    ...commits.slice(0, SHOWN).map((c) => {
-      const item = document.createElement("li");
-      const date = new Date(c.time * 1000).toISOString().slice(0, 10);
-      // textContent only: repository data is untrusted.
-      item.textContent = `${c.oid.slice(0, 7)}  ${date}  ${c.author}  ${c.summary}`;
-      return item;
-    }),
-  );
 }
 
 drop.addEventListener("dragover", (event) => event.preventDefault());
