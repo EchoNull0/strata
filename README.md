@@ -6,7 +6,7 @@ Goal: drop a repository folder into the browser and get cohort strata (stacked a
 
 Status: early prototype. It reads `.git` in a Web Worker and lists the commits reachable from HEAD. No strata yet; next step is blame for a single file.
 
-The reading logic is tested in Node against `git log`. The browser UI (drag and drop, folder picker) has not been verified in a real browser yet.
+The reading logic is tested in Node against `git log`. In Safari, dropping the `.git` folder itself works, but dropping the repository folder does not (press Cmd+Shift+. in Finder to see `.git`). The folder picker and other browsers are not verified yet.
 
 ## Develop
 

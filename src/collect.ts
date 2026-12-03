@@ -1,6 +1,9 @@
 import type { GitFiles } from "./git/fs.ts";
 
 const NOT_A_REPO = "No .git folder found. Pick the top folder of a git repository.";
+const HIDDEN =
+  "Could not open .git inside the dropped folder. Safari may not expose it: " +
+  "press Cmd+Shift+. in Finder and drop the .git folder itself.";
 const LINKED = ".git is a file (a worktree or submodule). Pick the main repository folder instead.";
 
 /** From a dropped folder: walks only `.git`, never the working tree. */
@@ -14,7 +17,7 @@ export async function fromEntry(folder: FileSystemEntry): Promise<GitFiles> {
             ".git",
             {},
             (e) => resolve(e as FileSystemDirectoryEntry),
-            () => reject(new Error(NOT_A_REPO)),
+            () => reject(new Error(HIDDEN)),
           ),
         );
   const files: GitFiles = new Map();
