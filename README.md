@@ -12,6 +12,10 @@ Everything runs in your browser, in a Web Worker. No server; your code never lea
 
 ## Use
 
+**Try it:** https://echonull0.github.io/strata/
+
+Or run it yourself:
+
 ```sh
 npm install
 npm run dev      # open the printed URL
