@@ -21,9 +21,14 @@ test.beforeAll(() => {
 test.afterAll(() => rmSync(repo, { recursive: true, force: true }));
 
 for (const folder of [".", ".git"]) {
-  test(`lists commits when picking ${folder === "." ? "the repository" : ".git"}`, async ({ page }) => {
+  test(`handles picking ${folder === "." ? "the repository" : ".git"}`, async ({ page, browserName }) => {
     await page.goto("/");
     await page.locator("#pick").setInputFiles(join(repo, folder));
+    // Known limitation: WebKit does not hand over the hidden .git inside a picked folder.
+    if (browserName === "webkit" && folder === ".") {
+      await expect(page.getByRole("status")).toContainText("choose the .git folder itself");
+      return;
+    }
     await expect(page.locator("#commits li")).toHaveText([/second$/, /first$/]);
   });
 }
