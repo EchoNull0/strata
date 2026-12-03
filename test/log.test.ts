@@ -1,29 +1,12 @@
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { listCommits } from "../src/git/log.ts";
-import { loadGitDir } from "./helpers.ts";
+import { git, loadGitDir } from "./helpers.ts";
 
 let root: string;
 let repo: string;
-
-function git(cwd: string, ...args: string[]) {
-  return execFileSync("git", args, {
-    cwd,
-    encoding: "utf8",
-    env: {
-      ...process.env,
-      GIT_CONFIG_GLOBAL: "/dev/null",
-      GIT_CONFIG_NOSYSTEM: "1",
-      GIT_AUTHOR_NAME: "Ada 지층",
-      GIT_AUTHOR_EMAIL: "ada@example.com",
-      GIT_COMMITTER_NAME: "Ada",
-      GIT_COMMITTER_EMAIL: "ada@example.com",
-    },
-  });
-}
 
 function commit(name: string, lines: number) {
   const body = Array.from({ length: lines }, (_, i) => `line ${i}`).join("\n");

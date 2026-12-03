@@ -1,5 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { GitFiles } from "../src/git/fs.ts";
 
 export function loadGitDir(gitDir: string): GitFiles {
@@ -10,4 +11,32 @@ export function loadGitDir(gitDir: string): GitFiles {
     files.set(full.slice(gitDir.length + 1), new Blob([readFileSync(full)]));
   }
   return files;
+}
+
+export function git(cwd: string, ...args: string[]): string {
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+    env: {
+      ...process.env,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_AUTHOR_NAME: "Ada 지층",
+      GIT_AUTHOR_EMAIL: "ada@example.com",
+      GIT_COMMITTER_NAME: "Ada",
+      GIT_COMMITTER_EMAIL: "ada@example.com",
+    },
+  });
+}
+
+export function write(repo: string, name: string, text: string) {
+  mkdirSync(dirname(join(repo, name)), { recursive: true });
+  writeFileSync(join(repo, name), text);
+}
+
+/** The commit of each line of a file at HEAD, according to git. */
+export function gitBlame(repo: string, path: string): string[] {
+  const out = git(repo, "blame", "--line-porcelain", "HEAD", "--", path);
+  return [...out.matchAll(/^([0-9a-f]{40}) \d+ \d+/gm)].map((m) => m[1]);
 }
