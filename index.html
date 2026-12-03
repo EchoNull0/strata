@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strata</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+      #drop { border: 2px dashed gray; border-radius: 8px; padding: 2rem; text-align: center; }
+      #commits { font-family: ui-monospace, monospace; font-size: 0.85rem; padding: 0; list-style: none; }
+      #commits li { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+  </head>
+  <body>
+    <h1>Strata</h1>
+    <p>Everything runs in your browser. Nothing is uploaded.</p>
+    <div id="drop">
+      <p>Drop a repository folder here, or pick one:</p>
+      <input id="pick" type="file" webkitdirectory />
+    </div>
+    <p id="status" role="status"></p>
+    <ol id="commits"></ol>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
