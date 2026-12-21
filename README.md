@@ -2,6 +2,8 @@
 
 See your code as geological layers: which lines, written when, are still alive today.
 
+A browser-only tool for git history visualization and code survival analysis: code age by commit period, a survival curve with line half-life, and a `git blame`-style view. Works on any local git repository, and nothing is uploaded.
+
 Pick a repository and get:
 
 - **Strata**: surviving lines over time, stacked by the period they were written in
